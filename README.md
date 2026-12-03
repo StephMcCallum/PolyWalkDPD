@@ -1,58 +1,47 @@
 # PhantomWalk
-Polymer system initialization workflow that utilizes a random walk and dissipative particle dynamics as a soft push potential.
+This repository has supporting data and examples for the PhantomWalk workflow that is implemented in flowerMD. PhantomWalk is a polymer system initialization workflow that utilizes a random walk and dissipative particle dynamics as a soft push potential.
 
-## Environment
+## PhantomWalk Environment
 
-Build a software environment using the `environment.yml` file and the command ```conda env create -f environment.yml```
+Clone this repository:
 
-## Examples
-1 - Run a dpd simulation and check the bond lengths and inter-particle distances.
-2 - Run a dpd simulation with an energy stabilization cutoff. Write out simulation to trajectory file.
-3 - Run a dpd simulation with option for angles and dihedrals. Write out to trajectory file. Start a Lennard-Jones WCA simulation with optional angles and dihedrals.
-4 - Replace the random walk in the DPD workflow with mbuild self-avoiding random walk.
-5 - Run DPD on a rigid body model used for anisotropic coarse-graining. Based on flowerMD classes.
-
-## Installation
-
-First, clone the PhantomWalk repository:
-
-``` sh
-git clone git@github.com:cmelab/PhantomWalk
+```
+git clone git@github.com:cmelab/PhantomWalk.git
 cd PhantomWalk
 ```
 
-Set up & activate the conda environment shipped with PhantomWalk:
+Set up and activate environment:
 
-``` sh
-conda env create -f ./environment.yml
+```
+conda env create -f phantomwalk/conda-envs/environment.yml
 conda activate phantomwalk
 ```
+Set up a environment with signac and signac-flow:
 
-Install PhantomWalk into the environment with `pip`:
-
-``` sh
-python -m pip install -e .
+```
+conda env create -f phantomwalk/conda-envs/environment-signac.yml
+conda activate phantomwalk-signac
 ```
 
-### Development Environment
-
-If PhantomWalk is being installed for development purposes, the dev environment
-should be used instead, which provides packages necessary for [testing](#tests).
-
-``` sh
-conda env create -f ./environment-dev.yml
-conda activate
+To install a GPU compatible version of HOOMD-blue in your environment, 
+you need to manually set the CUDA version **before creating your environment**.
+This is to ensure that the HOOMD build pulled from conda-forge is compatible with your CUDA version.
+Your CUDA version should match the node that you will run on, not your HPC login node.
+To set the CUDA version, run the following command before installing flowermd:
+```
+export CONDA_OVERRIDE_CUDA="[YOUR_CUDA_VERSION]"
 ```
 
-## Tests
+## PhantomWalk Tutorials
 
-Before running tests, ensure you have activated the [PhantomWalk dev environment](#development-environment).
+Check out this notebook [tutorial](https://github.com/cmelab/PhantomWalk/tree/main/phantomwalk/examples/lj-phantomwalk-demo.ipynb) for how to import this workflow from flowerMD.
 
-PhantomWalk tests can be run by invoking `pytest` in the PhantomWalk repo:
+## Signac Workspaces
 
-``` sh
-pytest
-```
+There are two signac workspaces in this repository. 
 
-See the [pytest documentation](https://docs.pytest.org/en/latest/contents.html)
-for more details on how `pytest` works and how to use it.
+The **dpd_class_workspace** runs a class that directly sets the HOOMD DPD forcefield parameters. Use this workspace for DPD parameters sweeps.
+
+The **xml_workspace** creates the DPD forcefield from an gmso xml file in flowerMD. This passes the forcefield through gmso parameterization before running the simulation. Use this workspace for production runs.
+
+Data analysis of these signac workspaces is separate and can be found in these [notebooks](https://github.com/cmelab/PhantomWalk/tree/main/phantomwalk/paper/signac-analysis/).
